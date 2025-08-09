@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="es" class="">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Gastos de Ariel</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: { extend: {} }
+      }
+    </script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="manifest" href="manifest.json">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .no-spinner::-webkit-outer-spin-button, .no-spinner::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        .no-spinner { -moz-appearance: textfield; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 dark:bg-slate-900 dark:text-slate-200">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-7xl">
+
+        <!-- VISTA DE AUTENTICACIÓN -->
+        <div id="auth-container">
+            <div class="max-w-md mx-auto mt-10">
+
+                <!-- ENCABEZADO DE LA APP-->
+                <div class="text-center mb-8">
+                    <div class="inline-block p-3 bg-blue-100 dark:bg-blue-900/50 rounded-full">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-blue-600 dark:text-blue-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                        </svg>
+                    </div>
+                    <h1 class="text-4xl font-bold text-slate-900 dark:text-white mt-4">Control de Gastos</h1>
+                    <p class="text-slate-600 dark:text-slate-400 mt-2">Toma el control de tus finanzas personales.</p>
+                    <hr class="my-4 border-slate-200 dark:border-slate-700">
+                </div>
+
+                <div id="login-view">
+                    <div class="bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-lg">
+                        <h2 class="text-3xl font-bold text-center text-slate-900 dark:text-white mb-6">Iniciar Sesión</h2>
+                        <form id="login-form" class="space-y-6">
+                            <div>
+                                <label for="login-email" class="block text-sm font-medium text-slate-600 dark:text-slate-300">Correo Electrónico</label>
+                                <input type="email" id="login-email" class="mt-1 w-full p-3 bg-slate-50 border border-slate-200 rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-white" required>
+                            </div>
+                            <div>
+                                <label for="login-password" class="block text-sm font-medium text-slate-600 dark:text-slate-300">Contraseña</label>
+                                <input type="password" id="login-password" class="mt-1 w-full p-3 bg-slate-50 border border-slate-200 rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-white" required>
+                            </div>
+                            <button type="submit" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300">Ingresar</button>
+                        </form>
+                        <p class="text-center text-sm text-slate-600 dark:text-slate-400 mt-6">
+                            ¿No tienes una cuenta? <a href="#" id="show-register-link" class="font-medium text-blue-600 hover:text-blue-500">Regístrate aquí</a>
+                        </p>
+                    </div>
+                </div>
+                <div id="register-view" class="hidden">
+                    <div class="bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-lg">
+                        <h2 class="text-3xl font-bold text-center text-slate-900 dark:text-white mb-6">Crear Cuenta</h2>
+                        <form id="register-form" class="space-y-6">
+                            <div>
+                                <label for="register-name" class="block text-sm font-medium text-slate-600 dark:text-slate-300">Nombre</label>
+                                <input type="text" id="register-name" class="mt-1 w-full p-3 bg-slate-50 border border-slate-200 rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-white" required>
+                            </div>
+                            <div>
+                                <label for="register-email" class="block text-sm font-medium text-slate-600 dark:text-slate-300">Correo Electrónico</label>
+                                <input type="email" id="register-email" class="mt-1 w-full p-3 bg-slate-50 border border-slate-200 rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-white" required>
+                            </div>
+                            <div>
+                                <label for="register-password" class="block text-sm font-medium text-slate-600 dark:text-slate-300">Contraseña</label>
+                                <input type="password" id="register-password" class="mt-1 w-full p-3 bg-slate-50 border border-slate-200 rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-white" required>
+                            </div>
+                            <button type="submit" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300">Registrarse</button>
+                        </form>
+                        <p class="text-center text-sm text-slate-600 dark:text-slate-400 mt-6">
+                            ¿Ya tienes una cuenta? <a href="#" id="show-login-link" class="font-medium text-blue-600 hover:text-blue-500">Inicia sesión</a>
+                        </p>
+                    </div>
+                </div>
+                 <div id="auth-error" class="mt-4 text-center text-red-500 font-medium"></div>
+            </div>
+        </div>
+
+        <!-- VISTA DEL DASHBOARD -->
+        <div id="app-container" class="hidden">
+            <header class="mb-8 text-center relative">
+                <h1 class="text-4xl font-bold text-slate-900 dark:text-white">Control de Gastos</h1>
+                <p id="welcome-message" class="text-slate-600 dark:text-slate-400 mt-2">Bienvenido a tu dashboard.</p>
+                <div class="absolute top-0 right-0 flex items-center gap-2">
+                    <button id="btn-gestionar-tarjetas" class="bg-purple-100 text-purple-800 text-sm font-bold py-2 px-4 rounded-lg hover:bg-purple-200 dark:bg-purple-900/50 dark:text-purple-300">Tarjetas</button>
+                    <button id="logout-btn" class="bg-red-100 text-red-800 text-sm font-bold py-2 px-4 rounded-lg hover:bg-red-200 dark:bg-red-900/50 dark:text-red-300">Cerrar Sesión</button>
+                    <button id="theme-toggle" type="button" class="p-2 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-400">
+                        <svg id="theme-toggle-dark-icon" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+                        <svg id="theme-toggle-light-icon" xmlns="http://www.w3.org/2000/svg" class="hidden w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm-.707 7.072l.707-.707a1 1 0 10-1.414-1.414l-.707.707a1 1 0 101.414 1.414zM3 11a1 1 0 100-2H2a1 1 0 100 2h1z"></path></svg>
+                    </button>
+                </div>
+            </header>
+            
+            <main class="flex flex-col gap-8">
+                
+                <section id="alertas-container" class="space-y-3">
+                    <!-- Las alertas se insertarán aquí dinámicamente -->
+                </section>
+
+                <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-lg flex flex-col justify-center">
+                        <span class="text-sm font-semibold text-green-800 dark:text-green-300">Saldo Restante</span>
+                        <span id="balance" class="font-bold text-2xl text-green-600 dark:text-green-400 mt-1">$0.00</span>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-lg flex flex-col justify-center">
+                        <span class="text-sm font-semibold text-red-800 dark:text-red-300">Gasto Total</span>
+                        <span id="total-expenses" class="font-bold text-2xl text-red-600 dark:text-red-400 mt-1">$0.00</span>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-lg">
+                        <label for="income" class="text-sm font-semibold text-slate-600 dark:text-slate-300">Tu Ingreso</label>
+                        <div class="relative mt-1">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-500">$</span>
+                            <input type="number" id="income" class="no-spinner w-full pl-7 pr-2 py-1 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:border-slate-600 dark:text-white text-2xl font-bold" placeholder="0">
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-lg lg:col-span-2 flex flex-col justify-center">
+                         <div class="flex flex-wrap items-center gap-2">
+                             <h3 class="text-sm font-semibold text-slate-600 dark:text-slate-300 flex-shrink-0">Período</h3>
+                             <div class="flex-grow flex items-center gap-2">
+                                 <select id="filtro-mes" class="w-full md:w-auto p-2 bg-slate-50 border border-slate-200 rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-white"></select>
+                                 <select id="filtro-anio" class="w-full md:w-auto p-2 bg-slate-50 border border-slate-200 rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-white"></select>
+                             </div>
+                             <button id="btn-gestionar-recurrentes" class="bg-teal-100 text-teal-800 text-sm font-semibold px-4 py-2 rounded-lg hover:bg-teal-200 dark:bg-teal-900/50 dark:text-teal-300">Gastos Fijos</button>
+                             <button id="btn-gestionar-presupuestos" class="bg-blue-100 text-blue-800 text-sm font-semibold px-4 py-2 rounded-lg hover:bg-blue-200 dark:bg-blue-900/50 dark:text-blue-300">Presupuestos</button>
+                        </div>
+                    </div>
+                </section>
+
+                
+                
+                <section class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-lg flex flex-col dark:bg-slate-800">
+                        <h2 class="text-2xl font-bold mb-4 text-slate-900 dark:text-white">Registro de Gastos</h2>
+                        <div id="status-filters" class="flex items-center gap-2 mb-4">
+                            <button data-status="todos" class="status-filter-btn bg-blue-500 text-white px-3 py-1 text-sm font-semibold rounded-full">Todos</button>
+                            <button data-status="Pendiente" class="status-filter-btn bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200 px-3 py-1 text-sm font-semibold rounded-full">Pendientes</button>
+                            <button data-status="Pagado" class="status-filter-btn bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200 px-3 py-1 text-sm font-semibold rounded-full">Pagados</button>
+                        </div>
+                        <div class="flex-grow overflow-y-auto" style="max-height: 500px;">
+                          <table class="w-full text-left">
+                              <thead class="sticky top-0 bg-white z-10 dark:bg-slate-800">
+                                <tr class="border-b dark:border-slate-700">
+                                    <th class="p-3 text-sm font-semibold text-slate-600 dark:text-slate-300">Descripción</th>
+                                    <th class="p-3 text-sm font-semibold text-slate-600 dark:text-slate-300">Monto</th>
+                                    <th class="p-3 text-sm font-semibold text-slate-600 dark:text-slate-300 hidden md:table-cell">Categoría</th>
+                                    <th class="p-3 text-sm font-semibold text-slate-600 dark:text-slate-300 hidden md:table-cell">Fecha</th>
+                                    <th class="p-3 text-center text-sm font-semibold text-slate-600 dark:text-slate-300">Acciones</th>
+                                </tr>
+                              </thead>
+                              <tbody id="expense-table-body" class="divide-y divide-slate-100 dark:divide-slate-700"></tbody>
+                          </table>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-1">
+                        <div class="bg-white p-6 rounded-2xl shadow-lg dark:bg-slate-800">
+                            <h2 class="text-2xl font-bold mb-6 border-b pb-3 text-slate-900 dark:text-white dark:border-slate-700">Agregar Gasto</h2>
+                            <form id="expense-form" class="space-y-4">
+                                <div>
+                                    <label for="description" class="block text-sm font-medium text-slate-600 dark:text-slate-300">Descripción</label>
+                                    <input type="text" id="description" class="mt-1 w-full p-3 bg-slate-50 border border-slate-200 rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-white" placeholder="Ej: Supermercado" required>
+                                </div>
+                                <div>
+                                    <label for="amount" class="block text-sm font-medium text-slate-600 dark:text-slate-300">Monto</label>
+                                    <input type="number" id="amount" class="no-spinner mt-1 w-full p-3 bg-slate-50 border border-slate-200 rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-white" placeholder="Ej: 15000" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-600 dark:text-slate-300">Estado</label>
+                                    <div class="mt-2 flex gap-x-6">
+                                        <div class="flex items-center gap-x-2">
+                                            <input id="status-pagado" name="status" type="radio" value="Pagado" checked class="h-4 w-4 border-gray-300 text-blue-600 focus:ring-blue-600">
+                                            <label for="status-pagado" class="block text-sm font-medium leading-6 text-gray-900 dark:text-slate-200">Pagado</label>
+                                        </div>
+                                        <div class="flex items-center gap-x-2">
+                                            <input id="status-pendiente" name="status" type="radio" value="Pendiente" class="h-4 w-4 border-gray-300 text-blue-600 focus:ring-blue-600">
+                                            <label for="status-pendiente" class="block text-sm font-medium leading-6 text-gray-900 dark:text-slate-200">Pendiente</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label for="category" class="block text-sm font-medium text-slate-600 dark:text-slate-300">Categoría</label>
+                                    <select id="category" class="mt-1 w-full p-3 bg-slate-50 border border-slate-200 rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-white">
+                                        <option>Alimentación</option><option>Vivienda</option><option>Transporte</option><option>Entretenimiento</option><option>Salud</option><option>Tarjetas/Préstamos</option><option>Cuidado Personal</option><option>Servicios</option><option>Otros</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="gasto-tarjeta" class="block text-sm font-medium text-slate-600 dark:text-slate-300">Método de Pago</label>
+                                    <select id="gasto-tarjeta" class="mt-1 w-full p-3 bg-slate-50 border border-slate-200 rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-white">
+                                        <option value="">Efectivo / Otro</option>
+                                    </select>
+                                </div>
+                                <div>
+                                   <label for="date" class="block text-sm font-medium text-slate-600 dark:text-slate-300">Fecha</label>
+                                   <input type="date" id="date" class="mt-1 w-full p-3 bg-slate-50 border border-slate-200 rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-white" required>
+                                </div>
+                                <div class="flex justify-center pt-2">
+                                    <button type="submit" class="bg-blue-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 transition-all transform hover:scale-105 flex items-center justify-center gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v6m3-3H9m12 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+                                        <span>Añadir Gasto</span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+                
+                <section class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="bg-white p-6 rounded-2xl shadow-lg dark:bg-slate-800">
+                        <h2 class="text-2xl font-bold mb-4 text-slate-900 dark:text-white">Evolución de Gastos Mensual</h2>
+                        <div class="h-96"><canvas id="evolution-chart"></canvas></div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-lg dark:bg-slate-800">
+                        <h2 class="text-2xl font-bold mb-4 text-slate-900 dark:text-white">Composición de Gastos</h2>
+                        <div class="h-64 mx-auto mb-6" style="max-width: 280px;">
+                            <canvas id="composition-chart"></canvas>
+                        </div>
+                        <div id="category-summary" class="space-y-4"></div>
+                    </div>
+                </section>
+                <section id="resumen-tarjetas-container" class="bg-white p-6 rounded-2xl shadow-lg dark:bg-slate-800">
+                    <h2 class="text-2xl font-bold mb-4 text-slate-900 dark:text-white">Resumen de Tarjetas</h2>
+                    <div id="lista-resumen-tarjetas" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Los resúmenes de tarjeta se insertarán aquí -->
+                    </div>
+                </section>
+            </main>
+    
+            <!-- MODALES -->
+            <div id="modal-presupuestos" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+                <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl p-6 w-full max-w-md">
+                    <div class="flex justify-between items-center border-b pb-3 mb-4 dark:border-slate-700">
+                        <h3 class="text-2xl font-bold text-slate-900 dark:text-white">Gestionar Presupuestos</h3>
+                        <button id="btn-cerrar-modal" class="p-1 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">
+                            <svg class="w-6 h-6 text-slate-600 dark:text-slate-300" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
+                        </button>
+                    </div>
+                    <div id="lista-presupuestos" class="space-y-4 max-h-96 overflow-y-auto pr-2"></div>
+                    <div class="mt-6 flex justify-end gap-4">
+                        <button id="btn-guardar-presupuestos" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700">Guardar</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="modal-edit-gasto" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+                <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl p-6 w-full max-w-md">
+                    <div class="flex justify-between items-center border-b pb-3 mb-4 dark:border-slate-700">
+                        <h3 class="text-2xl font-bold text-slate-900 dark:text-white">Editar Gasto</h3>
+                        <button id="btn-cerrar-modal-edit" class="p-1 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">
+                            <svg class="w-6 h-6 text-slate-600 dark:text-slate-300" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
+                        </button>
+                    </div>
+                    <form id="edit-expense-form" class="space-y-4">
+                        <input type="hidden" id="edit-expense-id">
+                        <div>
+                            <label for="edit-description" class="block text-sm font-medium text-slate-600 dark:text-slate-300">Descripción</label>
+                            <input type="text" id="edit-description" class="mt-1 w-full p-3 bg-slate-50 border border-slate-200 rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-white" required>
+                        </div>
+                        <div>
+                            <label for="edit-amount" class="block text-sm font-medium text-slate-600 dark:text-slate-300">Monto</label>
+                            <input type="number" id="edit-amount" class="no-spinner mt-1 w-full p-3 bg-slate-50 border border-slate-200 rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-white" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 dark:text-slate-300">Estado</label>
+                            <div class="mt-2 flex gap-x-6">
+                                <div class="flex items-center gap-x-2">
+                                    <input id="edit-status-pagado" name="edit-status" type="radio" value="Pagado" class="h-4 w-4 border-gray-300 text-blue-600 focus:ring-blue-600">
+                                    <label for="edit-status-pagado" class="block text-sm font-medium text-gray-900 dark:text-slate-200">Pagado</label>
+                                </div>
+                                <div class="flex items-center gap-x-2">
+                                    <input id="edit-status-pendiente" name="edit-status" type="radio" value="Pendiente" class="h-4 w-4 border-gray-300 text-blue-600 focus:ring-blue-600">
+                                    <label for="edit-status-pendiente" class="block text-sm font-medium text-gray-900 dark:text-slate-200">Pendiente</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="edit-category" class="block text-sm font-medium text-slate-600 dark:text-slate-300">Categoría</label>
+                            <select id="edit-category" class="mt-1 w-full p-3 bg-slate-50 border border-slate-200 rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-white"></select>
+                        </div>
+                        <div>
+                            <label for="edit-gasto-tarjeta" class="block text-sm font-medium text-slate-600 dark:text-slate-300">Método de Pago</label>
+                            <select id="edit-gasto-tarjeta" class="mt-1 w-full p-3 bg-slate-50 border border-slate-200 rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-white"></select>
+                        </div>
+                        <div>
+                           <label for="edit-date" class="block text-sm font-medium text-slate-600 dark:text-slate-300">Fecha</label>
+                           <input type="date" id="edit-date" class="mt-1 w-full p-3 bg-slate-50 border border-slate-200 rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-white" required>
+                        </div>
+                        <div class="mt-6 flex justify-end gap-4">
+                            <button type="submit" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700">Guardar Cambios</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div id="modal-recurrentes" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+                <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl p-6 w-full max-w-2xl">
+                    <div class="flex justify-between items-center border-b pb-3 mb-4 dark:border-slate-700">
+                        <h3 class="text-2xl font-bold text-slate-900 dark:text-white">Gestionar Gastos Fijos</h3>
+                        <button id="btn-cerrar-modal-recurrentes" class="p-1 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">
+                            <svg class="w-6 h-6 text-slate-600 dark:text-slate-300" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
+                        </button>
+                    </div>
+                    <form id="form-gasto-recurrente" class="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-lg mb-6 space-y-4">
+                        <input type="hidden" id="recurrente-id">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label for="recurrente-description" class="block text-sm font-medium text-slate-600 dark:text-slate-300">Descripción</label>
+                                <input type="text" id="recurrente-description" class="mt-1 w-full p-2 bg-white border border-slate-200 rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-white" required>
+                            </div>
+                            <div>
+                                <label for="recurrente-category" class="block text-sm font-medium text-slate-600 dark:text-slate-300">Categoría</label>
+                                <select id="recurrente-category" class="mt-1 w-full p-2 bg-white border border-slate-200 rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-white"></select>
+                            </div>
+                            <div>
+                                <label for="recurrente-amount" class="block text-sm font-medium text-slate-600 dark:text-slate-300">Monto Fijo (Opcional)</label>
+                                <input type="number" id="recurrente-amount" placeholder="Dejar en blanco si varía" class="no-spinner mt-1 w-full p-2 bg-white border border-slate-200 rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-white">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                            <div>
+                                <label for="recurrente-dia" class="block text-sm font-medium text-slate-600 dark:text-slate-300">Día de Generación Mensual</label>
+                                <input type="number" id="recurrente-dia" min="1" max="28" class="mt-1 w-full p-2 bg-white border border-slate-200 rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-white" required>
+                            </div>
+                            <div class="flex items-center gap-2 pt-6">
+                                <input type="checkbox" id="recurrente-activo" checked class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-600">
+                                <label for="recurrente-activo" class="text-sm font-medium text-slate-600 dark:text-slate-300">Activo</label>
+                            </div>
+                            <div class="flex justify-end gap-2">
+                                <button type="button" id="btn-cancelar-edicion-recurrente" class="bg-slate-200 text-slate-800 font-bold py-2 px-4 rounded-lg hover:bg-slate-300 dark:bg-slate-600 dark:text-slate-200">Cancelar</button>
+                                <button type="submit" class="bg-blue-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-blue-700">Guardar</button>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="lista-gastos-recurrentes" class="space-y-2 max-h-64 overflow-y-auto pr-2"></div>
+                </div>
+            </div>
+
+            <div id="modal-tarjetas" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+                <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl p-6 w-full max-w-2xl">
+                    <div class="flex justify-between items-center border-b pb-3 mb-4 dark:border-slate-700">
+                        <h3 class="text-2xl font-bold text-slate-900 dark:text-white">Gestionar Tarjetas de Crédito</h3>
+                        <button id="btn-cerrar-modal-tarjetas" class="p-1 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700">
+                            <svg class="w-6 h-6 text-slate-600 dark:text-slate-300" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
+                        </button>
+                    </div>
+                    <form id="form-tarjeta" class="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-lg mb-6 space-y-4">
+                        <input type="hidden" id="tarjeta-id">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                            <div>
+                                <label for="tarjeta-nombre" class="block text-sm font-medium text-slate-600 dark:text-slate-300">Nombre de la Tarjeta</label>
+                                <input type="text" id="tarjeta-nombre" class="mt-1 w-full p-2 bg-white border border-slate-200 rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-white" required placeholder="Ej: Visa Galicia">
+                            </div>
+                            <div>
+                                <label for="tarjeta-dia-cierre" class="block text-sm font-medium text-slate-600 dark:text-slate-300">Día de Cierre</label>
+                                <input type="number" id="tarjeta-dia-cierre" min="1" max="31" class="mt-1 w-full p-2 bg-white border border-slate-200 rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-white" required>
+                            </div>
+                            <div>
+                                <label for="tarjeta-dia-vencimiento" class="block text-sm font-medium text-slate-600 dark:text-slate-300">Día de Vencimiento</label>
+                                <input type="number" id="tarjeta-dia-vencimiento" min="1" max="31" class="mt-1 w-full p-2 bg-white border border-slate-200 rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-white" required>
+                            </div>
+                        </div>
+                        <div class="flex justify-end gap-2">
+                            <button type="button" id="btn-cancelar-edicion-tarjeta" class="bg-slate-200 text-slate-800 font-bold py-2 px-4 rounded-lg hover:bg-slate-300 dark:bg-slate-600 dark:text-slate-200">Cancelar</button>
+                            <button type="submit" class="bg-blue-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-blue-700">Guardar Tarjeta</button>
+                        </div>
+                    </form>
+                    <div id="lista-tarjetas" class="space-y-2 max-h-64 overflow-y-auto pr-2"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+    // =======================================================
+    // ESTADO GLOBAL Y REFERENCIAS AL DOM
+    // =======================================================
+
+    let state = {
+        token: localStorage.getItem('token'),
+        income: 0,
+        expenses: [],
+        budgets: [],
+        recurrentExpenses: [],
+        cards: [],
+        cardSummaries: [],
+        alerts: [],
+        filtro: { mes: new Date().getMonth() + 1, anio: new Date().getFullYear() },
+        filtroActivo: 'todos'
+    };
+
+    const API_URL = 'http://localhost:5000/api';
+
+    // Referencias al DOM (Auth)
+    const authContainer = document.getElementById('auth-container');
+    const appContainer = document.getElementById('app-container');
+    const loginView = document.getElementById('login-view');
+    const registerView = document.getElementById('register-view');
+    const loginForm = document.getElementById('login-form');
+    const registerForm = document.getElementById('register-form');
+    const showRegisterLink = document.getElementById('show-register-link');
+    const showLoginLink = document.getElementById('show-login-link');
+    const authErrorDiv = document.getElementById('auth-error');
+    const logoutBtn = document.getElementById('logout-btn');
+
+    // Referencias al DOM (Dashboard)
+    const alertasContainer = document.getElementById('alertas-container');
+    const incomeInput = document.getElementById('income');
+    const balanceDisplay = document.getElementById('balance');
+    const totalExpensesDisplay = document.getElementById('total-expenses');
+    const expenseForm = document.getElementById('expense-form');
+    const descriptionInput = document.getElementById('description');
+    const amountInput = document.getElementById('amount');
+    const categoryInput = document.getElementById('category');
+    const dateInput = document.getElementById('date');
+    const expenseTableBody = document.getElementById('expense-table-body');
+    const categorySummary = document.getElementById('category-summary');
+    const filtroMesSelect = document.getElementById('filtro-mes');
+    const filtroAnioSelect = document.getElementById('filtro-anio');
+    const evolutionChartCanvas = document.getElementById('evolution-chart');
+    let evolutionChart = null;
+    const compositionChartCanvas = document.getElementById('composition-chart');
+    let compositionChart = null;
+    
+    // Referencias Modales
+    const budgetModal = document.getElementById('modal-presupuestos');
+    const openBudgetBtn = document.getElementById('btn-gestionar-presupuestos');
+    const closeBudgetBtn = document.getElementById('btn-cerrar-modal');
+    const saveBudgetsBtn = document.getElementById('btn-guardar-presupuestos');
+    const budgetListDiv = document.getElementById('lista-presupuestos');
+    const editModal = document.getElementById('modal-edit-gasto');
+    const closeEditModalBtn = document.getElementById('btn-cerrar-modal-edit');
+    const editExpenseForm = document.getElementById('edit-expense-form');
+    const editExpenseId = document.getElementById('edit-expense-id');
+    const editDescription = document.getElementById('edit-description');
+    const editAmount = document.getElementById('edit-amount');
+    const editCategory = document.getElementById('edit-category');
+    const editGastoTarjetaSelect = document.getElementById('edit-gasto-tarjeta');
+    const editDate = document.getElementById('edit-date');
+    const recurrentModal = document.getElementById('modal-recurrentes');
+    const openRecurrentBtn = document.getElementById('btn-gestionar-recurrentes');
+    const closeRecurrentBtn = document.getElementById('btn-cerrar-modal-recurrentes');
+    const recurrentForm = document.getElementById('form-gasto-recurrente');
+    const recurrentListDiv = document.getElementById('lista-gastos-recurrentes');
+    const recurrentIdInput = document.getElementById('recurrente-id');
+    const recurrentDescriptionInput = document.getElementById('recurrente-description');
+    const recurrentCategoryInput = document.getElementById('recurrente-category');
+    const recurrentAmountInput = document.getElementById('recurrente-amount');
+    const recurrentDiaInput = document.getElementById('recurrente-dia');
+    const recurrentActivoInput = document.getElementById('recurrente-activo');
+    const cancelRecurrentEditBtn = document.getElementById('btn-cancelar-edicion-recurrente');
+    const cardModal = document.getElementById('modal-tarjetas');
+    const openCardBtn = document.getElementById('btn-gestionar-tarjetas');
+    const closeCardBtn = document.getElementById('btn-cerrar-modal-tarjetas');
+    const cardForm = document.getElementById('form-tarjeta');
+    const cardListDiv = document.getElementById('lista-tarjetas');
+    const cardIdInput = document.getElementById('tarjeta-id');
+    const cardNombreInput = document.getElementById('tarjeta-nombre');
+    const cardDiaCierreInput = document.getElementById('tarjeta-dia-cierre');
+    const cardDiaVencimientoInput = document.getElementById('tarjeta-dia-vencimiento');
+    const cancelCardEditBtn = document.getElementById('btn-cancelar-edicion-tarjeta');
+    const gastoTarjetaSelect = document.getElementById('gasto-tarjeta');
+    const cardSummaryContainer = document.getElementById('lista-resumen-tarjetas');
+
+    // =======================================================
+    // LÓGICA DE AUTENTICACIÓN Y VISTAS
+    // =======================================================
+    const showView = (viewName) => {
+        authErrorDiv.textContent = '';
+        authContainer.classList.add('hidden');
+        appContainer.classList.add('hidden');
+
+        if (viewName === 'dashboard') {
+            appContainer.classList.remove('hidden');
+        } else {
+            authContainer.classList.remove('hidden');
+            loginView.classList.toggle('hidden', viewName !== 'login');
+            registerView.classList.toggle('hidden', viewName !== 'register');
+        }
+    };
+
+    const handleLogin = async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('login-email').value;
+        const password = document.getElementById('login-password').value;
+        try {
+            const res = await fetch(`${API_URL}/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.msg || 'Error al iniciar sesión');
+            
+            state.token = data.token;
+            localStorage.setItem('token', data.token);
+            await initDashboard();
+        } catch (err) {
+            authErrorDiv.textContent = err.message;
+        }
+    };
+
+    const handleRegister = async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('register-name').value;
+        const email = document.getElementById('register-email').value;
+        const password = document.getElementById('register-password').value;
+        try {
+            const res = await fetch(`${API_URL}/auth/register`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, email, password })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.msg || 'Error al registrarse');
+
+            state.token = data.token;
+            localStorage.setItem('token', data.token);
+            await initDashboard();
+        } catch (err) {
+            authErrorDiv.textContent = err.message;
+        }
+    };
+
+    const handleLogout = () => {
+        state.token = null;
+        localStorage.removeItem('token');
+        showView('login');
+    };
+
+    const getAuthHeaders = () => {
+        const headers = { 'Content-Type': 'application/json' };
+        if (state.token) {
+            headers['x-auth-token'] = state.token;
+        }
+        return headers;
+    };
+    
+    const handleApiError = (response) => {
+        if (response.status === 401) {
+            handleLogout();
+            throw new Error('Sesión expirada. Por favor, inicia sesión de nuevo.');
+        }
+        if (!response.ok) {
+            return response.json().then(err => { throw new Error(err.msg || 'Ocurrió un error en la solicitud.') });
+        }
+        return response.json();
+    };
+
+    // =======================================================
+    // LÓGICA DE CARGA DE DATOS PRINCIPAL
+    // =======================================================
+    async function cargarDatosDelMes() {
+        const { mes, anio } = state.filtro;
+        let urlGastos = `${API_URL}/gastos?mes=${mes}&anio=${anio}`;
+        if (state.filtroActivo !== 'todos') {
+            urlGastos += `&status=${state.filtroActivo}`;
+        }
+        try {
+            const [gastosRes, resumenRes, budgetsRes, cardsRes, cardSummariesRes, alertsRes] = await Promise.all([
+                fetch(urlGastos, { headers: getAuthHeaders() }).then(handleApiError),
+                fetch(`${API_URL}/resumen?mes=${mes}&anio=${anio}`, { headers: getAuthHeaders() }).then(handleApiError),
+                fetch(`${API_URL}/presupuestos?mes=${mes}&anio=${anio}`, { headers: getAuthHeaders() }).then(handleApiError),
+                fetch(`${API_URL}/tarjetas`, { headers: getAuthHeaders() }).then(handleApiError),
+                fetch(`${API_URL}/tarjetas/resumen`, { headers: getAuthHeaders() }).then(handleApiError),
+                fetch(`${API_URL}/alertas`, { headers: getAuthHeaders() }).then(handleApiError)
+            ]);
+            state.expenses = gastosRes;
+            state.budgets = budgetsRes;
+            state.income = resumenRes.ingreso || 0;
+            state.cards = cardsRes;
+            state.cardSummaries = cardSummariesRes;
+            state.alerts = alertsRes.alertas;
+            
+            render();
+            renderAlerts();
+            renderCardSummaries();
+            populateCardSelectors();
+            renderEvolutionChart();
+            renderCompositionChart();
+        } catch (error) { 
+            console.error('Error al cargar datos:', error.message); 
+        }
+    }
+
+    // =======================================================
+    // LÓGICA DE RENDERIZADO
+    // =======================================================
+    const formatCurrency = (amount) => new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(amount);
+    const formatDate = (dateString) => new Date(dateString).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
+
+    function renderAlerts() {
+        alertasContainer.innerHTML = '';
+        if (!state.alerts || state.alerts.length === 0) {
+            alertasContainer.classList.add('hidden');
+            return;
+        }
+        
+        alertasContainer.classList.remove('hidden');
+        state.alerts.forEach(alerta => {
+            const el = document.createElement('div');
+            let bgColor, textColor, icon;
+
+            if (alerta.tipo === 'tarjeta') {
+                if (alerta.diasRestantes <= 0) {
+                    bgColor = 'bg-red-100 dark:bg-red-900/50';
+                    textColor = 'text-red-800 dark:text-red-300';
+                    icon = `<svg class="w-5 h-5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path></svg>`;
+                } else {
+                    bgColor = 'bg-yellow-100 dark:bg-yellow-900/50';
+                    textColor = 'text-yellow-800 dark:text-yellow-300';
+                    icon = `<svg class="w-5 h-5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.636-1.21 2.315-1.21 2.951 0l6.334 12.118A1.75 1.75 0 0116.082 18H3.04a1.75 1.75 0 01-1.47-2.783L8.257 3.099zM9 13a1 1 0 112 0 1 1 0 01-2 0zm1-5a1 1 0 00-1 1v3a1 1 0 102 0V9a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>`;
+                }
+            } else {
+                bgColor = 'bg-blue-100 dark:bg-blue-900/50';
+                textColor = 'text-blue-800 dark:text-blue-300';
+                icon = `<svg class="w-5 h-5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>`;
+            }
+
+            el.className = `flex items-center p-4 rounded-lg ${bgColor} ${textColor}`;
+            el.innerHTML = `${icon} <span class="font-medium">${alerta.mensaje}</span>`;
+            alertasContainer.appendChild(el);
+        });
+    }
+
+    function render() {
+        const totalExpenses = state.expenses.reduce((sum, exp) => sum + exp.amount, 0);
+        const balance = state.income - totalExpenses;
+        incomeInput.value = state.income > 0 ? state.income : '';
+        balanceDisplay.textContent = formatCurrency(balance);
+        totalExpensesDisplay.textContent = formatCurrency(totalExpenses);
+        balanceDisplay.classList.toggle('text-red-600', balance < 0);
+        balanceDisplay.classList.toggle('text-green-600', balance >= 0);
+
+        expenseTableBody.innerHTML = '';
+        if (state.expenses.length === 0) {
+            expenseTableBody.innerHTML = `<tr><td colspan="5" class="text-center p-8 text-slate-500">No hay gastos para este filtro.</td></tr>`;
+        } else {
+            state.expenses.forEach(exp => {
+                const row = document.createElement('tr');
+                const card = state.cards.find(c => c._id === exp.tarjeta);
+                row.className = 'hover:bg-slate-50 dark:hover:bg-slate-700/50';
+                row.innerHTML = `
+                    <td class="p-3 align-top">
+                        <div class="font-medium text-slate-800 dark:text-slate-100">${exp.description}</div>
+                        ${card ? `<span class="mt-1 text-xs font-semibold inline-block py-1 px-2 rounded text-purple-600 bg-purple-200 dark:bg-purple-900 dark:text-purple-300">${card.nombre}</span>` : ''}
+                        ${exp.status === 'Pendiente' ? `<span class="mt-1 text-xs font-semibold inline-block py-1 px-2 rounded text-amber-600 bg-amber-200 dark:bg-amber-900 dark:text-amber-300">Pendiente</span>` : ''}
+                    </td>
+                    <td class="p-3 font-mono text-red-500 dark:text-red-400 align-top">${formatCurrency(exp.amount)}</td>
+                    <td class="p-3 text-slate-600 dark:text-slate-400 hidden md:table-cell align-top">${exp.category}</td>
+                    <td class="p-3 text-slate-600 dark:text-slate-400 hidden md:table-cell align-top">${formatDate(exp.date)}</td>
+                    <td class="p-3 text-right flex items-center justify-end gap-x-2">
+                        <button data-id="${exp._id}" class="edit-btn text-slate-400 hover:text-blue-600 p-1" title="Editar Gasto"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" /></svg></button>
+                        ${exp.status === 'Pendiente' ? `<button data-id="${exp._id}" class="mark-paid-btn text-slate-400 hover:text-green-600 p-1" title="Marcar como Pagado"><svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg></button>`: '<div class="w-8 h-8"></div>'}
+                        <button data-id="${exp._id}" class="delete-btn text-slate-400 hover:text-red-600 p-1" title="Eliminar Gasto"><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.134-2.09-2.134H8.09a2.09 2.09 0 0 0-2.09 2.134v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" /></svg></button>
+                    </td>`;
+                expenseTableBody.appendChild(row);
+            });
+        }
+        renderCategorySummary();
+    }
+    
+    function renderCategorySummary() {
+        categorySummary.innerHTML = '';
+        const expensesByCategory = state.expenses.reduce((acc, exp) => { acc[exp.category] = (acc[exp.category] || 0) + exp.amount; return acc; }, {});
+        const todasLasCategorias = new Set([ ...Object.keys(expensesByCategory), ...state.budgets.map(b => b.categoria) ]);
+        const sortedCategories = Array.from(todasLasCategorias).sort();
+
+        if (sortedCategories.length === 0) {
+            categorySummary.innerHTML = `<p class="text-center p-4 text-slate-500">Los gastos y presupuestos aparecerán aquí.</p>`;
+            return;
+        }
+
+        sortedCategories.forEach(category => {
+            const gasto = expensesByCategory[category] || 0;
+            const presupuestoObj = state.budgets.find(b => b.categoria === category);
+            const presupuesto = presupuestoObj ? presupuestoObj.monto : 0;
+            const el = document.createElement('div');
+            el.className = 'space-y-1.5';
+            if (presupuesto > 0) {
+                const percentage = gasto > 0 ? (gasto / presupuesto) * 100 : 0;
+                let barColor = 'bg-blue-500';
+                if (percentage > 75 && percentage <= 100) barColor = 'bg-yellow-400';
+                if (percentage > 100) barColor = 'bg-red-500';
+                el.innerHTML = `<div class="flex justify-between items-center text-sm"><span class="font-medium text-slate-700 dark:text-slate-300">${category}</span><span class="font-mono text-slate-500 dark:text-slate-400">${formatCurrency(gasto)} / ${formatCurrency(presupuesto)}</span></div><div class="w-full bg-slate-200 rounded-full h-2.5 dark:bg-slate-700"><div class="${barColor} h-2.5 rounded-full" style="width: ${Math.min(percentage, 100)}%"></div></div>`;
+            } else if (gasto > 0) {
+                el.innerHTML = `<div class="flex justify-between items-center text-sm"><span class="font-medium text-slate-700 dark:text-slate-300">${category}</span><span class="font-mono text-slate-500 dark:text-slate-400">${formatCurrency(gasto)}</span></div>`;
+            }
+            if(el.innerHTML.trim() !== '') categorySummary.appendChild(el);
+        });
+    }
+
+    async function renderEvolutionChart() {
+        const { mes, anio } = state.filtro;
+        try {
+            const chartData = await fetch(`${API_URL}/gastos/reportes/evolucion?mes=${mes}&anio=${anio}`, { headers: getAuthHeaders() }).then(handleApiError);
+            if (evolutionChart) evolutionChart.destroy();
+            const isDarkMode = document.documentElement.classList.contains('dark');
+            const gridColor = isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)';
+            const textColor = isDarkMode ? '#cbd5e1' : '#475569';
+            evolutionChart = new Chart(evolutionChartCanvas, {
+                type: 'line',
+                data: { labels: chartData.labels, datasets: [{ label: 'Gasto Diario', data: chartData.data, borderColor: 'rgb(59, 130, 246)', backgroundColor: 'rgba(59, 130, 246, 0.1)', fill: true, tension: 0.4 }] },
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { color: textColor }, grid: { color: gridColor } }, x: { ticks: { color: textColor }, grid: { color: gridColor } } }, plugins: { legend: { display: false } } }
+            });
+        } catch (error) { console.error('Error al renderizar el gráfico de evolución:', error.message); }
+    }
+    
+    function renderCompositionChart() {
+        const expensesByCategory = state.expenses.reduce((acc, exp) => { acc[exp.category] = (acc[exp.category] || 0) + exp.amount; return acc; }, {});
+        if (compositionChart) compositionChart.destroy();
+        const isDarkMode = document.documentElement.classList.contains('dark');
+        compositionChart = new Chart(compositionChartCanvas, {
+            type: 'doughnut',
+            data: { 
+                labels: Object.keys(expensesByCategory), 
+                datasets: [{ 
+                    data: Object.values(expensesByCategory), 
+                    backgroundColor: ['#3b82f6', '#ef4444', '#22c55e', '#f97316', '#8b5cf6', '#eab308', '#14b8a6', '#64748b'],
+                    borderColor: isDarkMode ? '#1e293b' : '#fff',
+                    borderWidth: 4,
+                }] 
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false, labels: { color: isDarkMode ? '#cbd5e1' : '#475569' } } } }
+        });
+    }
+
+    function renderCardSummaries() {
+        cardSummaryContainer.innerHTML = '';
+        if (state.cardSummaries.length === 0) {
+            cardSummaryContainer.innerHTML = `<p class="text-center p-4 text-slate-500 col-span-full">Añade tus tarjetas de crédito para ver sus resúmenes aquí.</p>`;
+            return;
+        }
+        state.cardSummaries.forEach(summary => {
+            const el = document.createElement('div');
+            el.className = 'bg-slate-50 dark:bg-slate-700/50 p-4 rounded-lg';
+            el.innerHTML = `
+                <p class="font-bold text-slate-800 dark:text-slate-200">${summary.nombre}</p>
+                <p class="text-2xl font-mono text-blue-600 dark:text-blue-400 mt-1">${formatCurrency(summary.total)}</p>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Vence: ${formatDate(summary.fechaVencimiento)}</p>
+            `;
+            cardSummaryContainer.appendChild(el);
+        });
+    }
+
+    function populateCardSelectors() {
+        const options = state.cards.map(card => `<option value="${card._id}">${card.nombre}</option>`).join('');
+        gastoTarjetaSelect.innerHTML = `<option value="">Efectivo / Otro</option>${options}`;
+        editGastoTarjetaSelect.innerHTML = `<option value="">Efectivo / Otro</option>${options}`;
+    }
+
+    // =======================================================
+    // MANEJO DE EVENTOS
+    // =======================================================
+    incomeInput.addEventListener('change', async (e) => {
+        const newIncome = parseFloat(e.target.value) || 0;
+        const { mes, anio } = state.filtro;
+        try { 
+            await fetch(`${API_URL}/resumen`, { method: 'POST', headers: getAuthHeaders(), body: JSON.stringify({ ingreso: newIncome, mes, anio }) }).then(handleApiError);
+            state.income = newIncome;
+            render(); 
+        } catch (error) { alert(error.message); }
+    });
+
+    expenseForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const newExpense = { 
+            description: descriptionInput.value, 
+            amount: parseFloat(amountInput.value), 
+            category: categoryInput.value, 
+            date: dateInput.value, 
+            status: document.querySelector('input[name="status"]:checked').value,
+            tarjeta: gastoTarjetaSelect.value || null
+        };
+        if (!newExpense.description || !newExpense.amount || !newExpense.date) return;
+        try {
+            await fetch(`${API_URL}/gastos`, { method: 'POST', headers: getAuthHeaders(), body: JSON.stringify(newExpense) }).then(handleApiError);
+            expenseForm.reset();
+            dateInput.valueAsDate = new Date();
+            descriptionInput.focus();
+            await cargarDatosDelMes();
+        } catch (error) { alert(error.message); }
+    });
+
+    expenseTableBody.addEventListener('click', async (e) => {
+        const deleteBtn = e.target.closest('.delete-btn');
+        const markPaidBtn = e.target.closest('.mark-paid-btn');
+        const editBtn = e.target.closest('.edit-btn');
+        
+        if (deleteBtn) {
+            const id = deleteBtn.dataset.id;
+            if (confirm('¿Eliminar este gasto?')) {
+                try {
+                    await fetch(`${API_URL}/gastos/${id}`, { method: 'DELETE', headers: getAuthHeaders() }).then(handleApiError);
+                    await cargarDatosDelMes();
+                } catch (error) { alert(error.message); }
+            }
+        }
+        if (markPaidBtn) {
+            const id = markPaidBtn.dataset.id;
+            try {
+                await fetch(`${API_URL}/gastos/${id}/status`, { method: 'PATCH', headers: getAuthHeaders(), body: JSON.stringify({ status: 'Pagado' }) }).then(handleApiError);
+                await cargarDatosDelMes();
+            } catch (error) { alert(error.message); }
+        }
+        if (editBtn) {
+            const id = editBtn.dataset.id;
+            const expenseToEdit = state.expenses.find(exp => exp._id === id);
+            if (expenseToEdit) {
+                editExpenseId.value = expenseToEdit._id;
+                editDescription.value = expenseToEdit.description;
+                editAmount.value = expenseToEdit.amount;
+                editCategory.innerHTML = categoryInput.innerHTML;
+                editCategory.value = expenseToEdit.category;
+                editGastoTarjetaSelect.value = expenseToEdit.tarjeta || '';
+                document.querySelector(`input[name="edit-status"][value="${expenseToEdit.status}"]`).checked = true;
+                editDate.value = new Date(expenseToEdit.date).toISOString().split('T')[0];
+                editModal.classList.remove('hidden');
+            }
+        }
+    });
+
+    document.getElementById('status-filters').addEventListener('click', (e) => {
+        const button = e.target.closest('.status-filter-btn');
+        if (button) {
+            const status = button.dataset.status;
+            state.filtroActivo = status;
+            document.getElementById('status-filters').querySelectorAll('.status-filter-btn').forEach(btn => {
+                const isActive = btn.dataset.status === status;
+                btn.classList.toggle('bg-blue-500', isActive); btn.classList.toggle('text-white', isActive);
+                btn.classList.toggle('bg-slate-200', !isActive); btn.classList.toggle('text-slate-700', !isActive);
+                btn.classList.toggle('dark:bg-slate-700', !isActive); btn.classList.toggle('dark:text-slate-200', !isActive);
+            });
+            cargarDatosDelMes();
+        }
+    });
+
+    editExpenseForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = editExpenseId.value;
+        const updatedExpense = { 
+            description: editDescription.value, 
+            amount: parseFloat(editAmount.value), 
+            category: editCategory.value, 
+            date: editDate.value, 
+            status: document.querySelector('input[name="edit-status"]:checked').value,
+            tarjeta: editGastoTarjetaSelect.value || null
+        };
+        try {
+            await fetch(`${API_URL}/gastos/${id}`, { method: 'PUT', headers: getAuthHeaders(), body: JSON.stringify(updatedExpense) }).then(handleApiError);
+            editModal.classList.add('hidden');
+            await cargarDatosDelMes();
+        } catch (error) { alert(error.message); }
+    });
+    closeEditModalBtn.addEventListener('click', () => { editModal.classList.add('hidden'); });
+    
+    // Eventos para Presupuestos
+    function popularModalPresupuestos() {
+        const categorias = Array.from(categoryInput.options).map(opt => opt.value);
+        budgetListDiv.innerHTML = '';
+        categorias.forEach(cat => {
+            const budgetExistente = state.budgets.find(b => b.categoria === cat);
+            const monto = budgetExistente ? budgetExistente.monto : '';
+            const div = document.createElement('div');
+            div.className = 'flex items-center gap-2';
+            div.innerHTML = `<div class="relative flex-grow"><label class="block text-sm font-medium text-slate-600 dark:text-slate-300">${cat}</label><div class="relative mt-1"><span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-500">$</span><input type="number" data-categoria="${cat}" value="${monto}" class="no-spinner w-full pl-7 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-white" placeholder="0"></div></div><button title="Limpiar presupuesto" data-categoria="${cat}" class="delete-budget-btn mt-6 p-1 text-slate-400 hover:text-red-500"><svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m9.75 9.75 4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg></button>`;
+            budgetListDiv.appendChild(div);
+        });
+    }
+    async function guardarPresupuestos() {
+        const inputs = budgetListDiv.querySelectorAll('input[type="number"]');
+        const { mes, anio } = state.filtro;
+        try {
+            for (const input of inputs) {
+                const categoria = input.dataset.categoria;
+                const monto = parseFloat(input.value);
+                const budgetExistente = state.budgets.find(b => b.categoria === categoria);
+                if (!isNaN(monto) && monto > 0) {
+                    await fetch(`${API_URL}/presupuestos`, { method: 'POST', headers: getAuthHeaders(), body: JSON.stringify({ monto, categoria, mes, anio }) }).then(handleApiError);
+                } else if (budgetExistente) {
+                    await fetch(`${API_URL}/presupuestos`, { method: 'DELETE', headers: getAuthHeaders(), body: JSON.stringify({ categoria, mes, anio }) }).then(handleApiError);
+                }
+            }
+            budgetModal.classList.add('hidden');
+            await cargarDatosDelMes();
+        } catch(error) { alert(error.message); }
+    }
+    openBudgetBtn.addEventListener('click', () => { popularModalPresupuestos(); budgetModal.classList.remove('hidden'); });
+    closeBudgetBtn.addEventListener('click', () => budgetModal.classList.add('hidden'));
+    saveBudgetsBtn.addEventListener('click', guardarPresupuestos);
+    budgetListDiv.addEventListener('click', (e) => {
+        const deleteBtn = e.target.closest('.delete-budget-btn');
+        if (deleteBtn) {
+            const categoria = deleteBtn.dataset.categoria;
+            const inputField = budgetListDiv.querySelector(`input[data-categoria="${categoria}"]`);
+            if (inputField) inputField.value = '';
+        }
+    });
+
+    // Eventos para Gastos Recurrentes
+    function resetRecurrentForm() {
+        recurrentForm.reset();
+        recurrentIdInput.value = '';
+        recurrentActivoInput.checked = true;
+    }
+    function renderRecurrentExpenses() {
+        recurrentListDiv.innerHTML = '';
+        if (state.recurrentExpenses.length === 0) {
+            recurrentListDiv.innerHTML = `<p class="text-center p-4 text-slate-500">No hay gastos fijos configurados.</p>`;
+            return;
+        }
+        state.recurrentExpenses.forEach(gasto => {
+            const el = document.createElement('div');
+            el.className = 'flex items-center justify-between p-3 rounded-lg bg-slate-100 dark:bg-slate-800';
+            el.innerHTML = `
+                <div>
+                    <p class="font-semibold text-slate-800 dark:text-slate-200">${gasto.description}</p>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">${gasto.category} - Se genera el día ${gasto.diaDeGeneracion}</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="text-sm font-mono ${gasto.amount ? 'text-blue-600' : 'text-slate-500'}">${gasto.amount ? formatCurrency(gasto.amount) : 'Monto variable'}</span>
+                    <span class="px-2 py-1 text-xs font-semibold rounded-full ${gasto.estaActivo ? 'bg-green-200 text-green-800' : 'bg-slate-200 text-slate-800'}">${gasto.estaActivo ? 'Activo' : 'Inactivo'}</span>
+                    <button data-id="${gasto._id}" class="edit-recurrente-btn p-1 text-slate-400 hover:text-blue-500" title="Editar">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Z" /></svg>
+                    </button>
+                    <button data-id="${gasto._id}" class="delete-recurrente-btn p-1 text-slate-400 hover:text-red-500" title="Eliminar">
+                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.134-2.09-2.134H8.09a2.09 2.09 0 0 0-2.09 2.134v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" /></svg>
+                    </button>
+                </div>
+            `;
+            recurrentListDiv.appendChild(el);
+        });
+    }
+    async function cargarGastosRecurrentes() {
+        try {
+            state.recurrentExpenses = await fetch(`${API_URL}/gastos-recurrentes`, { headers: getAuthHeaders() }).then(handleApiError);
+            renderRecurrentExpenses();
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+    openRecurrentBtn.addEventListener('click', async () => {
+        recurrentCategoryInput.innerHTML = categoryInput.innerHTML;
+        resetRecurrentForm();
+        await cargarGastosRecurrentes();
+        recurrentModal.classList.remove('hidden');
+    });
+    closeRecurrentBtn.addEventListener('click', () => recurrentModal.classList.add('hidden'));
+    cancelRecurrentEditBtn.addEventListener('click', () => resetRecurrentForm());
+    recurrentForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = recurrentIdInput.value;
+        const gastoData = {
+            description: recurrentDescriptionInput.value,
+            category: recurrentCategoryInput.value,
+            amount: parseFloat(recurrentAmountInput.value) || null,
+            diaDeGeneracion: parseInt(recurrentDiaInput.value),
+            estaActivo: recurrentActivoInput.checked
+        };
+        
+        const url = id ? `${API_URL}/gastos-recurrentes/${id}` : `${API_URL}/gastos-recurrentes`;
+        const method = id ? 'PUT' : 'POST';
+
+        try {
+            await fetch(url, { method, headers: getAuthHeaders(), body: JSON.stringify(gastoData) }).then(handleApiError);
+            resetRecurrentForm();
+            await cargarGastosRecurrentes();
+        } catch (error) {
+            alert(error.message);
+        }
+    });
+    recurrentListDiv.addEventListener('click', async (e) => {
+        const editBtn = e.target.closest('.edit-recurrente-btn');
+        const deleteBtn = e.target.closest('.delete-recurrente-btn');
+
+        if (editBtn) {
+            const id = editBtn.dataset.id;
+            const gasto = state.recurrentExpenses.find(g => g._id === id);
+            if (gasto) {
+                recurrentIdInput.value = gasto._id;
+                recurrentDescriptionInput.value = gasto.description;
+                recurrentCategoryInput.value = gasto.category;
+                recurrentAmountInput.value = gasto.amount || '';
+                recurrentDiaInput.value = gasto.diaDeGeneracion;
+                recurrentActivoInput.checked = gasto.estaActivo;
+            }
+        }
+
+        if (deleteBtn) {
+            const id = deleteBtn.dataset.id;
+            if (confirm('¿Estás seguro de que quieres eliminar este gasto fijo?')) {
+                try {
+                    await fetch(`${API_URL}/gastos-recurrentes/${id}`, { method: 'DELETE', headers: getAuthHeaders() }).then(handleApiError);
+                    await cargarGastosRecurrentes();
+                } catch (error) {
+                    alert(error.message);
+                }
+            }
+        }
+    });
+
+    // Eventos para Tarjetas
+    function resetCardForm() {
+        cardForm.reset();
+        cardIdInput.value = '';
+    }
+    function renderCards() {
+        cardListDiv.innerHTML = '';
+        if (state.cards.length === 0) {
+            cardListDiv.innerHTML = `<p class="text-center p-4 text-slate-500">No has añadido ninguna tarjeta.</p>`;
+            return;
+        }
+        state.cards.forEach(card => {
+            const el = document.createElement('div');
+            el.className = 'flex items-center justify-between p-3 rounded-lg bg-slate-100 dark:bg-slate-800';
+            el.innerHTML = `
+                <div>
+                    <p class="font-semibold text-slate-800 dark:text-slate-200">${card.nombre}</p>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">Cierre: Día ${card.diaCierre} | Vencimiento: Día ${card.diaVencimiento}</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button data-id="${card._id}" class="edit-tarjeta-btn p-1 text-slate-400 hover:text-blue-500" title="Editar">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Z" /></svg>
+                    </button>
+                    <button data-id="${card._id}" class="delete-tarjeta-btn p-1 text-slate-400 hover:text-red-500" title="Eliminar">
+                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.134-2.09-2.134H8.09a2.09 2.09 0 0 0-2.09 2.134v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" /></svg>
+                    </button>
+                </div>
+            `;
+            cardListDiv.appendChild(el);
+        });
+    }
+    openCardBtn.addEventListener('click', async () => {
+        resetCardForm();
+        renderCards();
+        cardModal.classList.remove('hidden');
+    });
+    closeCardBtn.addEventListener('click', () => cardModal.classList.add('hidden'));
+    cancelCardEditBtn.addEventListener('click', () => resetCardForm());
+    cardForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = cardIdInput.value;
+        const cardData = {
+            nombre: cardNombreInput.value,
+            diaCierre: parseInt(cardDiaCierreInput.value),
+            diaVencimiento: parseInt(cardDiaVencimientoInput.value)
+        };
+        
+        const url = id ? `${API_URL}/tarjetas/${id}` : `${API_URL}/tarjetas`;
+        const method = id ? 'PUT' : 'POST';
+
+        try {
+            await fetch(url, { method, headers: getAuthHeaders(), body: JSON.stringify(cardData) }).then(handleApiError);
+            resetCardForm();
+            await cargarDatosDelMes();
+            renderCards();
+        } catch (error) {
+            alert(error.message);
+        }
+    });
+    cardListDiv.addEventListener('click', async (e) => {
+        const editBtn = e.target.closest('.edit-tarjeta-btn');
+        const deleteBtn = e.target.closest('.delete-tarjeta-btn');
+
+        if (editBtn) {
+            const id = editBtn.dataset.id;
+            const card = state.cards.find(c => c._id === id);
+            if (card) {
+                cardIdInput.value = card._id;
+                cardNombreInput.value = card.nombre;
+                cardDiaCierreInput.value = card.diaCierre;
+                cardDiaVencimientoInput.value = card.diaVencimiento;
+            }
+        }
+
+        if (deleteBtn) {
+            const id = deleteBtn.dataset.id;
+            if (confirm('¿Seguro que quieres eliminar esta tarjeta? Los gastos asociados no se borrarán.')) {
+                try {
+                    await fetch(`${API_URL}/tarjetas/${id}`, { method: 'DELETE', headers: getAuthHeaders() }).then(handleApiError);
+                    await cargarDatosDelMes();
+                    renderCards();
+                } catch (error) {
+                    alert(error.message);
+                }
+            }
+        }
+    });
+
+    // =======================================================
+    // INICIALIZACIÓN
+    // =======================================================
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    const darkIcon = document.getElementById('theme-toggle-dark-icon');
+    const lightIcon = document.getElementById('theme-toggle-light-icon');
+    
+    const applyTheme = (theme) => {
+        if (theme === 'dark') {
+            document.documentElement.classList.add('dark');
+            lightIcon.classList.remove('hidden');
+            darkIcon.classList.add('hidden');
+        } else {
+            document.documentElement.classList.remove('dark');
+            lightIcon.classList.add('hidden');
+            darkIcon.classList.remove('hidden');
+        }
+        if (state.token && evolutionChart && compositionChart) { 
+            renderEvolutionChart();
+            renderCompositionChart();
+        }
+    };
+    
+    const handleThemeToggle = () => { 
+        const isCurrentlyDark = document.documentElement.classList.contains('dark');
+        const newTheme = isCurrentlyDark ? 'light' : 'dark';
+        localStorage.setItem('color-theme', newTheme);
+        applyTheme(newTheme);
+    };
+
+    const initializeTheme = () => { 
+        const savedTheme = localStorage.getItem('color-theme');
+        const osPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (savedTheme) {
+            applyTheme(savedTheme);
+        } else if (osPrefersDark) {
+            applyTheme('dark');
+        } else {
+            applyTheme('light');
+        }
+    };
+    themeToggleBtn.addEventListener('click', handleThemeToggle);
+    
+    function popularFiltros() {
+        const meses = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+        filtroMesSelect.innerHTML = meses.map((mes, i) => `<option value="${i + 1}">${mes}</option>`).join('');
+        const anioActual = new Date().getFullYear();
+        for (let i = anioActual + 1; i > anioActual - 5; i--) {
+            filtroAnioSelect.innerHTML += `<option value="${i}">${i}</option>`;
+        }
+        filtroMesSelect.value = state.filtro.mes;
+        filtroAnioSelect.value = state.filtro.anio;
+    }
+
+    function attachFilterListeners() {
+        const aplicarFiltro = async () => { 
+            state.filtro.mes = parseInt(filtroMesSelect.value); 
+            state.filtro.anio = parseInt(filtroAnioSelect.value); 
+            await cargarDatosDelMes(); 
+        };
+        filtroMesSelect.addEventListener('change', aplicarFiltro);
+        filtroAnioSelect.addEventListener('change', aplicarFiltro);
+    }
+    
+    async function initDashboard() {
+        showView('dashboard');
+        try {
+            await fetch(`${API_URL}/gastos-recurrentes/generar`, { method: 'POST', headers: getAuthHeaders() }).then(handleApiError);
+        } catch (error) {
+            console.error("Error al generar gastos fijos:", error.message);
+        }
+
+        popularFiltros();
+        attachFilterListeners();
+        dateInput.valueAsDate = new Date();
+        await cargarDatosDelMes();
+    }
+
+    function main() {
+        initializeTheme();
+
+        loginForm.addEventListener('submit', handleLogin);
+        registerForm.addEventListener('submit', handleRegister);
+        logoutBtn.addEventListener('click', handleLogout);
+        showRegisterLink.addEventListener('click', (e) => { e.preventDefault(); showView('register'); });
+        showLoginLink.addEventListener('click', (e) => { e.preventDefault(); showView('login'); });
+
+        if (state.token) {
+            initDashboard();
+        } else {
+            showView('login');
+        }
+    }
+
+    main();
+});
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+            .then(registration => {
+                console.log('Service Worker registrado con éxito:', registration);
+            })
+            .catch(error => {
+                console.log('Error al registrar el Service Worker:', error);
+            });
+    });
+}
+</script>
+
+</body>
+</html>
